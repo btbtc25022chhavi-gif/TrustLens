@@ -9,7 +9,7 @@ SAFE_BROWSING_URL = (
 )
 
 
-async def check_url_safety(url: str) -> dict:
+def check_url_safety(url: str) -> dict:
     api_key = settings.GOOGLE_SAFE_BROWSING_API_KEY
 
     if not api_key:
@@ -17,7 +17,7 @@ async def check_url_safety(url: str) -> dict:
             "checked": False,
             "is_unsafe": False,
             "threats": [],
-            "error": "Safe Browsing API key is not configured.",
+            "error": "API key not configured",
         }
 
     payload = {
@@ -39,8 +39,8 @@ async def check_url_safety(url: str) -> dict:
     }
 
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.post(
+        with httpx.Client(timeout=10.0) as client:
+            response = client.post(
                 SAFE_BROWSING_URL,
                 params={"key": api_key},
                 json=payload,
@@ -55,11 +55,10 @@ async def check_url_safety(url: str) -> dict:
             "is_unsafe": bool(matches),
             "threats": [
                 {
-                    "threat_type": match.get("threatType"),
-                    "platform": match.get("platformType"),
-                    "url": match.get("threat", {}).get("url"),
+                    "threat_type": item.get("threatType"),
+                    "platform": item.get("platformType"),
                 }
-                for match in matches
+                for item in matches
             ],
             "error": None,
         }
@@ -69,5 +68,5 @@ async def check_url_safety(url: str) -> dict:
             "checked": False,
             "is_unsafe": False,
             "threats": [],
-            "error": "Safe Browsing service is temporarily unavailable.",
+            "error": "Safe Browsing service unavailable",
         }
