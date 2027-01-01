@@ -15,3 +15,4 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+GOOGLE_SAFE_BROWSING_API_KEY: str = ""
